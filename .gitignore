@@ -1,0 +1,6 @@
+.env
+environment.json
+*.db
+*.sqlite3
+__pycache__/
+venv/

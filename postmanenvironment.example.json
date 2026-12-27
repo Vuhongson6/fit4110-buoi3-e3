@@ -1,0 +1,26 @@
+{
+  "id": "e3-eventhub-a-example",
+  "name": "EventHub A — E3 (example)",
+  "values": [
+    {
+      "key": "baseUrl",
+      "value": "http://httpIP_RADMIN_PROVIDER8003:8003",
+      "type": "default",
+      "enabled": true
+    },
+    {
+      "key": "adminToken",
+      "value": "demo-admin",
+      "type": "secret",
+      "enabled": true
+    },
+    {
+      "key": "viewerToken",
+      "value": "demo-viewer",
+      "type": "secret",
+      "enabled": true
+    }
+  ],
+  "_postman_variable_scope": "environment",
+  "_postman_exported_using": "Postman/11"
+}

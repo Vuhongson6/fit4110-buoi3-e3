@@ -1,0 +1,178 @@
+openapi: 3.0.3
+info:
+  title: EventHub A — E3 Registration API
+  version: 1.0.0
+  description: API thực hành FIT4110 Buổi 3 của nhóm E3.
+servers:
+  - url: http://localhost:8003
+paths:
+  /health:
+    get:
+      operationId: health
+      summary: Kiểm tra trạng thái server
+      responses:
+        "200":
+          description: Server đang hoạt động
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Health"
+  /v1/registrations:
+    get:
+      operationId: listRegistrations
+      summary: Liệt kê đăng ký
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Danh sách đăng ký
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [registrations]
+                properties:
+                  registrations:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Registration"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+    post:
+      operationId: createRegistration
+      summary: Tạo đăng ký (chỉ admin)
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateRegistration"
+      responses:
+        "201":
+          description: Đăng ký đã được tạo
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [registration]
+                properties:
+                  registration:
+                    $ref: "#/components/schemas/Registration"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /v1/registrations/{id}:
+    get:
+      operationId: getRegistration
+      summary: Lấy một đăng ký theo ID
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Đăng ký tìm thấy
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [registration]
+                properties:
+                  registration:
+                    $ref: "#/components/schemas/Registration"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: demo-token
+  schemas:
+    Health:
+      type: object
+      required: [status]
+      properties:
+        status:
+          type: string
+          example: ok
+    CreateRegistration:
+      type: object
+      required: [eventId, attendeeId]
+      additionalProperties: false
+      properties:
+        eventId:
+          type: string
+          minLength: 1
+        attendeeId:
+          type: string
+          minLength: 1
+    Registration:
+      type: object
+      required: [id, eventId, attendeeId]
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+        eventId:
+          type: string
+          minLength: 1
+        attendeeId:
+          type: string
+          minLength: 1
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message]
+          properties:
+            code:
+              type: string
+            message:
+              type: string
+  responses:
+    BadRequest:
+      description: JSON không hợp lệ hoặc thiếu/sai trường bắt buộc
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    Unauthorized:
+      description: Thiếu hoặc không hợp lệ bearer token
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    Forbidden:
+      description: Token hợp lệ nhưng không đủ quyền
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    NotFound:
+      description: Không tìm thấy đăng ký
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    Conflict:
+      description: Đăng ký cho cặp eventId và attendeeId đã tồn tại
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
